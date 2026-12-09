@@ -1,0 +1,436 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lathuu.exe — Birthday Experience ❤️✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fira Code & Plus Jakarta Sans & Great Vibes for romantic accents -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --neon-pink: #ec4899;
+            --neon-purple: #a855f7;
+            --neon-gold: #fbbf24;
+            --bg-dark: #07060e;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            overflow-x: hidden;
+            min-height: 100vh;
+            margin: 0;
+            user-select: none;
+        }
+
+        .font-mono-code { font-family: 'Fira Code', monospace; }
+        .font-script { font-family: 'Great Vibes', cursive; }
+
+        /* Fullscreen Background Canvases */
+        #matrix-canvas, #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #matrix-canvas { z-index: 1; opacity: 0.45; transition: opacity 1s ease; }
+        #fireworks-canvas { z-index: 2; }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(16, 15, 29, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(236, 72, 153, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 30px rgba(236, 72, 153, 0.18);
+        }
+
+        .glass-card-gold {
+            background: rgba(20, 17, 36, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7), 0 0 35px rgba(236, 72, 153, 0.25);
+        }
+
+        /* Pulsing Heart & Neon Buttons */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.25); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.18); }
+            60% { transform: scale(1); }
+        }
+        .animate-heartbeat {
+            display: inline-block;
+            animation: heartbeat 1.6s infinite ease-in-out;
+        }
+
+        .neon-btn {
+            background: linear-gradient(135deg, #ec4899 0%, #9333ea 50%, #f59e0b 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 4s ease infinite;
+            box-shadow: 0 0 25px rgba(236, 72, 153, 0.6);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+        }
+        .neon-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 40px rgba(236, 72, 153, 0.85), 0 0 20px rgba(251, 191, 36, 0.6);
+        }
+        .neon-btn:active {
+            transform: scale(0.96);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Stage Transitions */
+        .stage-section {
+            transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .stage-hidden {
+            display: none !important;
+            opacity: 0;
+            transform: translateY(20px) scale(0.96);
+        }
+        .stage-visible {
+            animation: fadeSlideUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(25px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* 3D Glowing Interactive Birthday Cake CSS */
+        .cake-container {
+            position: relative;
+            width: 240px;
+            height: 220px;
+            margin: 0 auto;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .cake-container:hover {
+            transform: scale(1.03);
+        }
+        .plate {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            width: 220px;
+            height: 16px;
+            background: linear-gradient(90deg, #94a3b8, #f8fafc, #94a3b8);
+            border-radius: 50%;
+            box-shadow: 0 8px 25px rgba(236, 72, 153, 0.45);
+        }
+        .layer {
+            position: absolute;
+            left: 30px;
+            width: 180px;
+            height: 46px;
+            border-radius: 16px 16px 10px 10px;
+            background: linear-gradient(180deg, #f472b6 0%, #db2777 100%);
+            box-shadow: inset 0 -6px 10px rgba(0,0,0,0.25);
+        }
+        .layer-bottom { bottom: 22px; }
+        .layer-middle {
+            bottom: 64px;
+            left: 42px;
+            width: 156px;
+            height: 42px;
+            background: linear-gradient(180deg, #c084fc 0%, #9333ea 100%);
+        }
+        .layer-top {
+            bottom: 102px;
+            left: 55px;
+            width: 130px;
+            height: 38px;
+            background: linear-gradient(180deg, #fbcfe8 0%, #f472b6 100%);
+        }
+        .icing-drip {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 14px;
+            background: #fff1f2;
+            border-radius: 14px 14px 8px 8px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+        }
+        .candle {
+            position: absolute;
+            bottom: 140px;
+            left: 113px;
+            width: 14px;
+            height: 44px;
+            background: repeating-linear-gradient(
+                45deg,
+                #ffffff,
+                #ffffff 5px,
+                #ec4899 5px,
+                #ec4899 10px
+            );
+            border-radius: 4px;
+            box-shadow: 0 0 10px rgba(255,255,255,0.4);
+        }
+        .flame {
+            position: absolute;
+            bottom: 188px;
+            left: 111px;
+            width: 18px;
+            height: 28px;
+            background: radial-gradient(ellipse at bottom, #ffffff 10%, #fde047 45%, #f97316 85%, transparent 100%);
+            border-radius: 50% 50% 35% 35%;
+            box-shadow: 0 0 20px #fde047, 0 0 40px #f97316, 0 0 60px #ec4899;
+            animation: flicker 0.15s infinite alternate;
+            transform-origin: bottom center;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .flame.blown-out {
+            opacity: 0;
+            transform: scale(0.1) translateY(-15px);
+            pointer-events: none;
+        }
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-2deg); }
+            100% { transform: scale(1.08) rotate(3deg); }
+        }
+
+        /* Smoke particle after candle blow */
+        @keyframes smokeRise {
+            0% { opacity: 0.8; transform: translateY(0) scale(0.6); }
+            100% { opacity: 0; transform: translateY(-45px) scale(1.8); }
+        }
+        .smoke-puff {
+            position: absolute;
+            bottom: 186px;
+            left: 114px;
+            width: 12px;
+            height: 12px;
+            background: rgba(226, 232, 240, 0.6);
+            border-radius: 50%;
+            filter: blur(3px);
+            animation: smokeRise 1.4s ease-out forwards;
+        }
+
+        /* Floating Balloons & Hearts */
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg) scale(0.85); opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(20deg) scale(1.25); opacity: 0; }
+        }
+        .floating-item {
+            position: fixed;
+            bottom: -60px;
+            pointer-events: none;
+            z-index: 40;
+            animation: floatUp linear forwards;
+        }
+
+        /* Packet Card Glow & Hover */
+        .packet-card {
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            background: rgba(24, 21, 46, 0.85);
+        }
+        .packet-card:hover {
+            transform: translateY(-4px);
+            border-color: #ec4899;
+            box-shadow: 0 0 25px rgba(236, 72, 153, 0.35);
+        }
+        .packet-card.opened {
+            border-color: #fbbf24;
+            background: linear-gradient(145deg, rgba(35, 22, 56, 0.95), rgba(24, 18, 42, 0.95));
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.25);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #07060e; }
+        ::-webkit-scrollbar-thumb { background: #ec4899; border-radius: 9999px; }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-center min-h-screen p-4 sm:p-6">
+
+    <!-- Background Canvases -->
+    <canvas id="matrix-canvas"></canvas>
+    <canvas id="fireworks-canvas"></canvas>
+
+    <!-- Floating Top Audio Control Bar -->
+    <div class="fixed top-4 right-4 z-50 flex items-center space-x-2">
+        <button id="music-toggle-btn" onclick="toggleBirthdayMusic()" class="glass-panel px-3.5 py-2 rounded-full text-xs sm:text-sm font-mono-code text-pink-300 hover:text-white flex items-center space-x-2 cursor-pointer transition-all border border-pink-500/40 shadow-lg">
+            <span id="music-icon" class="text-base">🎵</span>
+            <span id="music-label">Play Birthday Melody</span>
+        </button>
+    </div>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <main class="relative z-10 w-full max-w-2xl mx-auto my-auto pt-10 pb-8">
+
+        <!-- =========================================================
+             STAGE 1: WELCOME & BOOT SCREEN (Matrix Heart Rain)
+             ========================================================= -->
+        <section id="stage-1" class="stage-section stage-visible glass-panel rounded-3xl p-6 sm:p-10 text-center">
+            <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-pink-500/15 border border-pink-500/40 text-pink-300 text-xs font-mono-code mb-6">
+                <span class="w-2 h-2 rounded-full bg-pink-400 animate-ping"></span>
+                <span>SYSTEM BOOT • HEART_OS v2026.12</span>
+            </div>
+
+            <div class="text-5xl sm:text-6xl mb-4">
+                <span class="animate-heartbeat">💖</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-pink-400 via-purple-300 to-amber-300 bg-clip-text text-transparent mb-3">
+                Welcome, Lathuu!
+            </h1>
+
+            <p class="font-mono-code text-xs sm:text-sm text-cyan-300 mb-6">
+                &gt; System Initializing... Loading 1,000,000+ reasons why you're amazing...
+            </p>
+
+            <div class="bg-[#0b0a16]/80 rounded-2xl p-4 sm:p-5 border border-purple-500/30 font-mono-code text-xs sm:text-sm text-left text-slate-300 space-y-1.5 mb-8">
+                <div><span class="text-pink-400">const</span> <span class="text-amber-300">birthdayGirl</span> = <span class="text-emerald-300">"Lathuu 👑"</span>;</div>
+                <div><span class="text-pink-400">const</span> <span class="text-amber-300">todayStatus</span> = <span class="text-emerald-300">"Most Special Day of the Year ✨"</span>;</div>
+                <div><span class="text-pink-400">let</span> <span class="text-amber-300">surpriseReady</span> = <span class="text-purple-400">true</span>;</div>
+            </div>
+
+            <button onclick="startStage2Compilation()" class="w-full sm:w-auto px-8 py-4 rounded-2xl neon-btn text-white font-bold text-base sm:text-lg tracking-wide flex items-center justify-center space-x-3 mx-auto cursor-pointer">
+                <span>Unlock Your Birthday Surprise</span>
+                <span class="animate-heartbeat text-xl">❤️</span>
+            </button>
+        </section>
+
+        <!-- =========================================================
+             STAGE 2: CODE COMPILATION & FIREWORKS LAUNCH
+             ========================================================= -->
+        <section id="stage-2" class="stage-section stage-hidden glass-panel rounded-3xl overflow-hidden">
+            <!-- IDE Header -->
+            <div class="bg-[#151326] px-4 py-3 flex items-center justify-between border-b border-pink-500/20">
+                <div class="flex items-center space-x-2">
+                    <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                </div>
+                <span class="font-mono-code text-xs text-pink-300">bash — compiling_celebration.sh</span>
+                <span class="font-mono-code text-xs text-amber-300 animate-pulse">LIVE</span>
+            </div>
+
+            <!-- Live Terminal Output -->
+            <div class="p-6 sm:p-8 font-mono-code text-xs sm:text-sm space-y-3 min-h-[290px] flex flex-col justify-between bg-[#090812]/90">
+                <div id="terminal-output" class="space-y-2.5">
+                    <!-- Typed lines appear here -->
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="pt-4">
+                    <div class="flex justify-between text-xs text-pink-300 mb-1.5">
+                        <span id="compile-status-text">Initializing modules...</span>
+                        <span id="compile-percent">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                        <div id="compile-bar" class="h-full bg-gradient-to-r from-pink-500 via-purple-500 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             STAGE 3: INTERACTIVE 3D BIRTHDAY CAKE & CANDLE BLOW
+             ========================================================= -->
+        <section id="stage-3" class="stage-section stage-hidden glass-card-gold rounded-3xl p-6 sm:p-10 text-center">
+            <div class="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-mono-code mb-4">
+                <span>✨ MAKE A WISH PROTOCOL ✨</span>
+            </div>
+
+            <h2 class="text-2xl sm:text-4xl font-extrabold bg-gradient-to-r from-amber-200 via-pink-300 to-purple-300 bg-clip-text text-transparent mb-2">
+                Happy Birthday, Lathuu! 🎂
+            </h2>
+            <p id="cake-instruction" class="text-sm sm:text-base text-pink-200 mb-6 animate-pulse">
+                Close your eyes, make a sweet wish, and <b>tap the candle flame</b> to blow it out! 🕯️💨
+            </p>
+
+            <!-- Interactive 3D CSS Cake -->
+            <div id="cake-box" onclick="blowOutCandle()" class="cake-container my-4" title="Tap to blow out the candle!">
+                <div id="candle-flame" class="flame"></div>
+                <div id="smoke-container"></div>
+                <div class="candle"></div>
+                <div class="layer layer-top"><div class="icing-drip"></div></div>
+                <div class="layer layer-middle"><div class="icing-drip"></div></div>
+                <div class="layer layer-bottom"><div class="icing-drip"></div></div>
+                <div class="plate"></div>
+            </div>
+
+            <!-- Post-blowout celebration message & next button -->
+            <div id="post-blow-controls" class="hidden mt-6 space-y-4">
+                <div class="p-4 rounded-2xl bg-pink-500/15 border border-pink-400/40 text-amber-200 text-sm sm:text-base font-medium">
+                    🎉 Yay!! Wish granted! May every single dream of yours come true, nanna muddu Lathuu! 💖✨
+                </div>
+                <button onclick="goToStage4Letters()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl neon-btn text-white font-bold text-sm sm:text-base cursor-pointer">
+                    Open Your Secret Love Packets 💌 &rarr;
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             STAGE 4 & 5: SECRET LOVE PACKETS + HUG METER & FINALE
+             ========================================================= -->
+        <section id="stage-4" class="stage-section stage-hidden space-y-6">
+            
+            <!-- Header Card -->
+            <div class="glass-card-gold rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+                <p class="font-script text-3xl sm:text-4xl text-amber-300 mb-1">To My Favorite Human</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+                    Encrypted Love Packets for Lathuu 💌
+                </h2>
+                <p class="text-xs sm:text-sm font-mono-code text-pink-300">
+                    Tap each glowing packet below to decrypt your birthday messages
+                </p>
+            </div>
+
+            <!-- 3 Interactive Love Packets -->
+            <div class="grid grid-cols-1 gap-4">
+                <!-- Packet 01 -->
+                <div onclick="togglePacket(1)" id="packet-1" class="packet-card rounded-2xl p-5 cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">🔐</span>
+                            <div>
+                                <div class="font-mono-code text-xs text-pink-400">PACKET_01.enc</div>
+                                <h3 class="font-bold text-base sm:text-lg text-white">Why You Are So Special ✨</h3>
+                            </div>
+                        </div>
+                        <span id="packet-1-badge" class="text-xs font-mono-code px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">
+                            Tap to Open
+                        </span>
+                    </div>
+                    <div id="packet-1-content" class="hidden mt-4 pt-4 border-t border-pink-500/25 text-slate-200 text-sm sm:text-base leading-relaxed space-y-2">
+                        <p>
+                            Nanna life-alli bandiddakke thank you <span class="text-pink-400 font-bold">Lathuu</span>! 💕 Ninna ondu chinna nagu nanna ella tension-na marisutte.
+                        </p>
+                        <p>
+                            You are the sweetest, kindest, and most beautiful soul. Just like clean code, you bring pure peace and magic into my world every single day!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Packet 02 -->
+                <div onclick="togglePacket(2)" id="packet-2" class="packet-card rounded-2xl p-5 cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">💍</span>
+                            <div>
+                                <div class="font-mono-code text-xs text-amber-400">PACKET_02.enc</div>
+                                <h3 class="font-bold text-base sm:text-lg text-white">My Birthday Promise to You 🤝</h3>
+                            </div>
+                        </div>
+                        <span id
